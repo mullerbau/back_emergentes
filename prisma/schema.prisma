@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgres"
+  url      = env("DATABASE_URL")
+}
+
+model Marca {
+  id      Int      @id @default(autoincrement())
+  nome    String   @db.VarChar(30)
+  produtos Produto[]
+  @@map("marcas")
+}
+
+model Produto {
+  id          Int      @id @default(autoincrement())
+  nome        String   @db.VarChar(30)
+  preco       Decimal  @db.Decimal(10, 2)
+  estoque     Int      @default(0) // Novo campo para o estoque do produto
+  imagem      String
+  descricao   String? // Campo opcional para uma descrição mais detalhada
+  emDestaque  Boolean  @default(true) // Renomeado 'destaque' para 'emDestaque'
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt()
+  marca       Marca    @relation(fields: [marcaId], references: [id])
+  marcaId     Int
+  pedidos     Pedido[] // Nova relação com o modelo Pedido
+  @@map("produtos")
+}
+
+model Cliente {
+  id          String   @db.VarChar(36) @id @default(uuid())
+  nome        String   @db.VarChar(60)
+  email       String   @db.VarChar(40)
+  senha       String   @db.VarChar(60)
+  cidade      String   @db.VarChar(30)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  pedidos     Pedido[] // Nova relação com a tabela de pedidos
+  @@map("clientes")
+}
+
+model Pedido {
+  id          Int      @id @default(autoincrement())
+  cliente     Cliente  @relation(fields: [clienteId], references: [id])
+  clienteId   String   @db.VarChar(36)
+  produto     Produto  @relation(fields: [produtoId], references: [id])
+  produtoId   Int
+  descricao   String?  @db.VarChar(255)
+  status      String?  @db.VarChar(255) // Renomeado 'resposta' para 'status'
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("pedidos")
+}
